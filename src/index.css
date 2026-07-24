@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700&display=swap');
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #ecfdf8;
+  --color-brand-100: #d1faf0;
+  --color-brand-200: #a7f3e1;
+  --color-brand-300: #6ee7cb;
+  --color-brand-400: #34d3ae;
+  --color-brand-500: #14b891;
+  --color-brand-600: #0d9480;
+  --color-brand-700: #0f7668;
+  --color-brand-800: #115e54;
+  --color-brand-900: #134e47;
+
+  --color-ink-50: #f4f7f8;
+  --color-ink-100: #e4eaed;
+  --color-ink-200: #cbd5db;
+  --color-ink-300: #a7b5bf;
+  --color-ink-400: #7b8d9a;
+  --color-ink-500: #60727f;
+  --color-ink-600: #515e6a;
+  --color-ink-700: #464f58;
+  --color-ink-800: #3d444c;
+  --color-ink-900: #1c2329;
+  --color-ink-950: #0f1418;
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply m-0 min-h-screen bg-ink-50 text-ink-900 font-sans;
+  }
+
+  .dark body,
+  html.dark body {
+    @apply bg-ink-950 text-ink-100;
+  }
+}
