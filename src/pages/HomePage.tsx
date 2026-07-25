@@ -21,7 +21,7 @@ export function HomePage() {
       } catch {
         if (!active) return
         setStatus('error')
-        setDetail('API indisponível. Inicie o backend na porta 8000.')
+        setDetail('API indisponível. Verifique VITE_API_URL e o CORS no backend.')
       }
     }
 

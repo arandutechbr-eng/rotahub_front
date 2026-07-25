@@ -1,9 +1,18 @@
 import axios from 'axios'
 
-const baseURL = import.meta.env.VITE_API_URL ?? '/api/v1'
+function resolveApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
+  if (!raw) return '/api/v1'
+
+  const withoutTrailingSlash = raw.replace(/\/+$/, '')
+  if (withoutTrailingSlash.endsWith('/api/v1')) {
+    return withoutTrailingSlash
+  }
+  return `${withoutTrailingSlash}/api/v1`
+}
 
 export const api = axios.create({
-  baseURL,
+  baseURL: resolveApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
