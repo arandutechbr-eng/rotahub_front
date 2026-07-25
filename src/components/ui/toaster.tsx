@@ -6,9 +6,10 @@ export function Toaster() {
       position="top-right"
       richColors
       closeButton
+      style={{ zIndex: 100000 }}
       toastOptions={{
         classNames: {
-          toast: 'font-sans',
+          toast: 'font-sans !z-[100000]',
         },
       }}
     />

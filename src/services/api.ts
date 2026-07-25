@@ -50,8 +50,14 @@ async function refreshAccessToken(): Promise<string | null> {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const original = error.config
+    const original = error.config as (typeof error.config & { _retry?: boolean }) | undefined
     if (!original || error.response?.status !== 401 || original._retry) {
+      return Promise.reject(error)
+    }
+
+    // Não tenta refresh no próprio endpoint de login/refresh.
+    const url = String(original.url ?? '')
+    if (url.includes('/auth/login') || url.includes('/auth/refresh')) {
       return Promise.reject(error)
     }
 
@@ -62,9 +68,14 @@ api.interceptors.response.use(
 
     const newToken = await refreshPromise
     if (!newToken) {
+      tokenStorage.clear()
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.assign('/login')
+      }
       return Promise.reject(error)
     }
 
+    original.headers = original.headers ?? {}
     original.headers.Authorization = `Bearer ${newToken}`
     return api(original)
   },

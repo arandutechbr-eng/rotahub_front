@@ -53,7 +53,11 @@ function money(value: number) {
 
 function extractError(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
-    const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
+    const response = (error as { response?: { status?: number; data?: { detail?: unknown } } }).response
+    if (response?.status === 401) {
+      return 'Sessão expirada. Faça login novamente.'
+    }
+    const detail = response?.data?.detail
     if (typeof detail === 'string') return detail
   }
   return 'Não foi possível calcular o frete.'
