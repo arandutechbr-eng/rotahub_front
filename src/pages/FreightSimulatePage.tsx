@@ -7,6 +7,7 @@ import {
   Bike,
   Bus,
   Car,
+  Eraser,
   Fuel,
   LoaderCircle,
   Plus,
@@ -26,7 +27,7 @@ const schema = z.object({
   destination: z.string().trim().min(3, 'Informe o destino'),
   vehicle_type: z.enum(['caminhao', 'carro', 'van', 'moto']),
   axles: z.number().min(2).max(12),
-  consumption_km_l: z.number().min(0).max(50),
+  consumption_km_l: z.number().min(0).max(80),
   fuel_price: z.number().min(0).max(100),
   round_trip: z.boolean(),
   route_preference: z.enum(['eficiente', 'curta', 'evitar_pedagios']),
@@ -93,6 +94,21 @@ export function FreightSimulatePage() {
     form.setValue('destination', origin)
   }
 
+  function resetSimulation() {
+    form.reset({
+      origin: '',
+      destination: '',
+      vehicle_type: 'caminhao',
+      axles: 6,
+      consumption_km_l: 0,
+      fuel_price: 0,
+      round_trip: false,
+      route_preference: 'eficiente',
+    })
+    setResult(null)
+    toast.message('Simulação limpa. Informe uma nova origem e destino.')
+  }
+
   const onSubmit = form.handleSubmit(async (values) => {
     setLoading(true)
     try {
@@ -109,7 +125,10 @@ export function FreightSimulatePage() {
   return (
     <div className="relative -mx-4 -my-6 h-[calc(100vh-4rem)] overflow-hidden sm:-mx-6">
       <div className="absolute inset-0 z-0">
-        <FreightMap result={result} />
+        <FreightMap
+          key={result ? `${result.origin.latitude}-${result.destination.latitude}-${result.distance_km}` : 'empty'}
+          result={result}
+        />
       </div>
 
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-ink-950/20 via-transparent to-transparent" />
@@ -119,10 +138,21 @@ export function FreightSimulatePage() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
             <Route className="h-4 w-4" />
           </span>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-bold text-ink-950 dark:text-white">RotaHub Frete</p>
             <p className="text-[11px] text-ink-500">Simulação de rota e custo</p>
           </div>
+          {result && (
+            <button
+              type="button"
+              onClick={resetSimulation}
+              className="inline-flex items-center gap-1 rounded-lg border border-ink-200 px-2 py-1.5 text-[11px] font-semibold text-ink-600 transition hover:border-brand-400 hover:text-brand-700 dark:border-ink-700 dark:text-ink-300"
+              title="Limpar e iniciar nova simulação"
+            >
+              <Eraser className="h-3.5 w-3.5" />
+              Limpar
+            </button>
+          )}
         </div>
 
         <form className="space-y-4 overflow-y-auto p-4" onSubmit={onSubmit}>
@@ -303,16 +333,30 @@ export function FreightSimulatePage() {
             </div>
           )}
 
-          <Button type="submit" className="w-full uppercase tracking-wide" disabled={loading}>
-            {loading ? (
-              <>
-                <LoaderCircle className="h-4 w-4 animate-spin" />
-                Calculando…
-              </>
-            ) : (
-              'Calcular'
+          <div className="grid gap-2">
+            <Button type="submit" className="w-full uppercase tracking-wide" disabled={loading}>
+              {loading ? (
+                <>
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                  Calculando…
+                </>
+              ) : (
+                'Calcular'
+              )}
+            </Button>
+            {result && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full"
+                disabled={loading}
+                onClick={resetSimulation}
+              >
+                <Eraser className="h-4 w-4" />
+                Nova simulação
+              </Button>
             )}
-          </Button>
+          </div>
         </form>
       </aside>
     </div>
