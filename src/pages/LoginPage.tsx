@@ -3,6 +3,7 @@ import { Route } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { z } from 'zod'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useAuth } from '../hooks/useAuth'
@@ -48,6 +49,7 @@ export function LoginPage() {
     setError(null)
     try {
       await login(values.email, values.password)
+      toast.success('Login realizado com sucesso')
       navigate('/', { replace: true })
     } catch (err) {
       setError(extractApiError(err))
