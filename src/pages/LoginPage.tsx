@@ -8,11 +8,20 @@ import { ThemeToggle } from '../components/ThemeToggle'
 import { useAuth } from '../hooks/useAuth'
 
 const loginSchema = z.object({
-  email: z.email('Informe um e-mail válido'),
+  email: z.string().trim().min(3, 'Informe um e-mail válido').email('Informe um e-mail válido'),
   password: z.string().min(6, 'Senha deve ter ao menos 6 caracteres'),
 })
 
 type LoginForm = z.infer<typeof loginSchema>
+
+function extractApiError(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'response' in error) {
+    const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
+    if (typeof detail === 'string') return detail
+    if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg)
+  }
+  return 'E-mail ou senha inválidos.'
+}
 
 export function LoginPage() {
   const { login, isAuthenticated, isLoading } = useAuth()
@@ -26,7 +35,7 @@ export function LoginPage() {
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'admin@rotahub.local',
+      email: 'admin@rotahub.app',
       password: '',
     },
   })
@@ -40,8 +49,8 @@ export function LoginPage() {
     try {
       await login(values.email, values.password)
       navigate('/', { replace: true })
-    } catch {
-      setError('E-mail ou senha inválidos.')
+    } catch (err) {
+      setError(extractApiError(err))
     }
   })
 
