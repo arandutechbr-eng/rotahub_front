@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { tokenStorage } from '../lib/tokenStorage'
 import type { AuthResponse, User } from '../types/auth'
+import type { FreightSimulateRequest, FreightSimulateResponse } from '../types/freight'
 
 function resolveApiBaseUrl(): string {
   const raw = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
@@ -93,5 +94,12 @@ export async function logoutRequest(): Promise<void> {
 
 export async function fetchMe(): Promise<User> {
   const { data } = await api.get<User>('/auth/me')
+  return data
+}
+
+export async function simulateFreightRequest(
+  payload: FreightSimulateRequest,
+): Promise<FreightSimulateResponse> {
+  const { data } = await api.post<FreightSimulateResponse>('/freight/simulate', payload)
   return data
 }

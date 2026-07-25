@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import {
   Building2,
-  Calculator,
   History,
   Route as RouteIcon,
   Shield,
@@ -14,6 +13,7 @@ import { ProtectedRoute } from '../components/ProtectedRoute'
 import { useAuth } from '../hooks/useAuth'
 import { AppLayout } from '../layouts/AppLayout'
 import { DashboardPage } from '../pages/DashboardPage'
+import { FreightSimulatePage } from '../pages/FreightSimulatePage'
 import { LoginPage } from '../pages/LoginPage'
 import { ModulePlaceholderPage } from '../pages/ModulePlaceholderPage'
 
@@ -83,16 +83,7 @@ export function AppRouter() {
                 />
               }
             />
-            <Route
-              path="/fretes"
-              element={
-                <ModulePlaceholderPage
-                  title="Simulação de Frete"
-                  description="Estimativa de distância, tempo e valor com base no tipo de veículo."
-                  icon={Calculator}
-                />
-              }
-            />
+            <Route path="/fretes" element={<FreightSimulatePage />} />
             <Route
               path="/usuarios"
               element={
