@@ -16,6 +16,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { FreightSimulatePage } from '../pages/FreightSimulatePage'
 import { LoginPage } from '../pages/LoginPage'
 import { ModulePlaceholderPage } from '../pages/ModulePlaceholderPage'
+import { TollPlazasPage } from '../pages/TollPlazasPage'
 
 function AdminOnly({ children }: { children: ReactNode }) {
   const { user } = useAuth()
@@ -84,6 +85,14 @@ export function AppRouter() {
               }
             />
             <Route path="/fretes" element={<FreightSimulatePage />} />
+            <Route
+              path="/pedagios"
+              element={
+                <AdminOnly>
+                  <TollPlazasPage />
+                </AdminOnly>
+              }
+            />
             <Route
               path="/usuarios"
               element={

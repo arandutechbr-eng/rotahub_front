@@ -1,6 +1,7 @@
 import {
   Building2,
   Calculator,
+  CircleDollarSign,
   History,
   LayoutDashboard,
   Route,
@@ -26,6 +27,7 @@ export const mainNavItems: NavItem[] = [
   { label: 'Veículos', href: '/veiculos', icon: Truck },
   { label: 'Rotas', href: '/rotas', icon: Route },
   { label: 'Simulação de Frete', href: '/fretes', icon: Calculator },
+  { label: 'Praças de Pedágio', href: '/pedagios', icon: CircleDollarSign, adminOnly: true },
   { label: 'Usuários', href: '/usuarios', icon: Shield, adminOnly: true },
   { label: 'Histórico', href: '/historico', icon: History },
 ]

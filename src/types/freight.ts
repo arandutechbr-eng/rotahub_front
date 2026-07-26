@@ -18,12 +18,23 @@ export type GeoPoint = {
   longitude: number
 }
 
+export type TollPlaza = {
+  id: string
+  name: string
+  road: string
+  concessionaire: string
+  latitude: number
+  longitude: number
+  cost: number
+}
+
 export type FreightSimulateResponse = {
   origin: GeoPoint
   destination: GeoPoint
   distance_km: number
   duration_minutes: number
   estimated_fuel_cost: number
+  estimated_toll_cost: number
   estimated_freight_value: number
   currency: string
   route_preference: RoutePreference
@@ -31,5 +42,6 @@ export type FreightSimulateResponse = {
   axles: number
   round_trip: boolean
   geometry: [number, number][]
+  tolls: TollPlaza[]
   notes: string[]
 }

@@ -11,6 +11,17 @@ const markerIcon = L.icon({
   iconAnchor: [12, 41],
 })
 
+const tollIcon = L.divIcon({
+  className: 'rotahub-toll-icon',
+  html: '<span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:#f59e0b;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">$</span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+})
+
+function money(value: number) {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
 type FreightMapProps = {
   result: FreightSimulateResponse | null
 }
@@ -50,6 +61,17 @@ export function FreightMap({ result }: FreightMapProps) {
             <Popup>Destino</Popup>
           </Marker>
           <Polyline positions={result.geometry} pathOptions={{ color: '#0d9480', weight: 5 }} />
+          {result.tolls.map((toll) => (
+            <Marker key={toll.id} position={[toll.latitude, toll.longitude]} icon={tollIcon}>
+              <Popup>
+                <strong>{toll.name}</strong>
+                <br />
+                {toll.road}
+                <br />
+                Pedágio: {money(toll.cost)}
+              </Popup>
+            </Marker>
+          ))}
           <FitBounds result={result} />
         </>
       )}

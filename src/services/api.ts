@@ -2,6 +2,7 @@ import axios from 'axios'
 import { tokenStorage } from '../lib/tokenStorage'
 import type { AuthResponse, User } from '../types/auth'
 import type { FreightSimulateRequest, FreightSimulateResponse } from '../types/freight'
+import type { PageResponse, TollPlaza, TollPlazaPayload } from '../types/tollPlaza'
 
 function resolveApiBaseUrl(): string {
   const raw = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
@@ -113,4 +114,38 @@ export async function simulateFreightRequest(
 ): Promise<FreightSimulateResponse> {
   const { data } = await api.post<FreightSimulateResponse>('/freight/simulate', payload)
   return data
+}
+
+export async function listTollPlazasRequest(params?: {
+  page?: number
+  page_size?: number
+  search?: string
+}): Promise<PageResponse<TollPlaza>> {
+  const { data } = await api.get<PageResponse<TollPlaza>>('/toll-plazas', {
+    params: {
+      page: params?.page ?? 1,
+      page_size: params?.page_size ?? 50,
+      search: params?.search || undefined,
+      order_by: 'name',
+      descending: false,
+    },
+  })
+  return data
+}
+
+export async function createTollPlazaRequest(payload: TollPlazaPayload): Promise<TollPlaza> {
+  const { data } = await api.post<TollPlaza>('/toll-plazas', payload)
+  return data
+}
+
+export async function updateTollPlazaRequest(
+  id: string,
+  payload: Partial<TollPlazaPayload>,
+): Promise<TollPlaza> {
+  const { data } = await api.patch<TollPlaza>(`/toll-plazas/${id}`, payload)
+  return data
+}
+
+export async function deleteTollPlazaRequest(id: string): Promise<void> {
+  await api.delete(`/toll-plazas/${id}`)
 }

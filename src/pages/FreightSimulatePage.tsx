@@ -22,18 +22,32 @@ import { cn } from '../lib/utils'
 import type { FreightSimulateResponse, RoutePreference, VehicleType } from '../types/freight'
 import 'leaflet/dist/leaflet.css'
 
+function parseDecimal(raw: string): number {
+  const normalized = raw.replace(/\s/g, '').replace(',', '.')
+  const value = Number(normalized)
+  return Number.isFinite(value) ? value : 0
+}
+
+const decimalField = (max: number) =>
+  z
+    .string()
+    .trim()
+    .transform(parseDecimal)
+    .pipe(z.number().min(0).max(max))
+
 const schema = z.object({
   origin: z.string().trim().min(3, 'Informe a origem'),
   destination: z.string().trim().min(3, 'Informe o destino'),
   vehicle_type: z.enum(['caminhao', 'carro', 'van', 'moto']),
   axles: z.number().min(2).max(12),
-  consumption_km_l: z.number().min(0).max(80),
-  fuel_price: z.number().min(0).max(100),
+  consumption_km_l: decimalField(80),
+  fuel_price: decimalField(100),
   round_trip: z.boolean(),
   route_preference: z.enum(['eficiente', 'curta', 'evitar_pedagios']),
 })
 
-type FormValues = z.infer<typeof schema>
+type FormValues = z.input<typeof schema>
+type FreightPayload = z.output<typeof schema>
 
 const vehicles: { type: VehicleType; label: string; icon: typeof Truck }[] = [
   { type: 'caminhao', label: 'Caminhão', icon: Truck },
@@ -68,15 +82,15 @@ export function FreightSimulatePage() {
   const [result, setResult] = useState<FreightSimulateResponse | null>(null)
   const [loading, setLoading] = useState(false)
 
-  const form = useForm<FormValues>({
+  const form = useForm<FormValues, unknown, FreightPayload>({
     resolver: zodResolver(schema),
     defaultValues: {
       origin: '',
       destination: '',
       vehicle_type: 'caminhao',
       axles: 6,
-      consumption_km_l: 0,
-      fuel_price: 0,
+      consumption_km_l: '',
+      fuel_price: '',
       round_trip: false,
       route_preference: 'eficiente',
     },
@@ -100,8 +114,8 @@ export function FreightSimulatePage() {
       destination: '',
       vehicle_type: 'caminhao',
       axles: 6,
-      consumption_km_l: 0,
-      fuel_price: 0,
+      consumption_km_l: '',
+      fuel_price: '',
       round_trip: false,
       route_preference: 'eficiente',
     })
@@ -243,25 +257,29 @@ export function FreightSimulatePage() {
 
           <div className="grid grid-cols-2 gap-2">
             <label className="rounded-xl border border-ink-200 bg-ink-50 p-3 dark:border-ink-700 dark:bg-ink-900">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Consumo</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Km/L do veículo</span>
               <div className="mt-1 flex items-end gap-1">
                 <input
-                  type="number"
-                  step="0.1"
-                  className="w-full bg-transparent text-sm font-semibold outline-none"
-                  {...form.register('consumption_km_l', { valueAsNumber: true })}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="ex: 2,5"
+                  title="Consumo médio do veículo (quilômetros por litro)"
+                  className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-ink-400"
+                  {...form.register('consumption_km_l')}
                 />
                 <span className="text-[11px] text-ink-400">KM/L</span>
               </div>
             </label>
             <label className="rounded-xl border border-ink-200 bg-ink-50 p-3 dark:border-ink-700 dark:bg-ink-900">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Preço</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">Preço do combustível</span>
               <div className="mt-1 flex items-end gap-1">
                 <input
-                  type="number"
-                  step="0.01"
-                  className="w-full bg-transparent text-sm font-semibold outline-none"
-                  {...form.register('fuel_price', { valueAsNumber: true })}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="ex: 6,20"
+                  title="Preço do litro de combustível em R$"
+                  className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-ink-400"
+                  {...form.register('fuel_price')}
                 />
                 <Fuel className="h-3.5 w-3.5 text-ink-400" />
               </div>
@@ -326,6 +344,22 @@ export function FreightSimulatePage() {
                 <span className="text-ink-500">Combustível</span>
                 <strong>{money(result.estimated_fuel_cost)}</strong>
               </div>
+              <div className="flex justify-between">
+                <span className="text-ink-500">
+                  Pedágios{result.tolls.length > 0 ? ` (${result.tolls.length})` : ''}
+                </span>
+                <strong>{money(result.estimated_toll_cost)}</strong>
+              </div>
+              {result.tolls.length > 0 && (
+                <ul className="space-y-0.5 border-t border-brand-200/60 pt-1 dark:border-brand-900/60">
+                  {result.tolls.map((toll) => (
+                    <li key={toll.id} className="flex justify-between text-[11px] text-ink-500">
+                      <span className="truncate pr-2">{toll.name}</span>
+                      <span className="whitespace-nowrap">{money(toll.cost)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="flex justify-between border-t border-brand-200 pt-2 dark:border-brand-900">
                 <span className="text-ink-700 dark:text-ink-200">Frete estimado</span>
                 <strong className="text-brand-700 dark:text-brand-300">{money(result.estimated_freight_value)}</strong>
