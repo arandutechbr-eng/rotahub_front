@@ -9,6 +9,7 @@ export type FreightSimulateRequest = {
   consumption_km_l: number
   fuel_price: number
   round_trip: boolean
+  include_tolls: boolean
   route_preference: RoutePreference
 }
 
@@ -41,6 +42,8 @@ export type FreightSimulateResponse = {
   vehicle_type: VehicleType
   axles: number
   round_trip: boolean
+  include_tolls: boolean
+  has_tolls: boolean
   geometry: [number, number][]
   tolls: TollPlaza[]
   notes: string[]

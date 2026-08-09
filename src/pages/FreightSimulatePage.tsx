@@ -7,6 +7,7 @@ import {
   Bike,
   Bus,
   Car,
+  CircleAlert,
   Eraser,
   Fuel,
   LoaderCircle,
@@ -43,6 +44,7 @@ const schema = z.object({
   consumption_km_l: decimalField(80),
   fuel_price: decimalField(100),
   round_trip: z.boolean(),
+  include_tolls: z.boolean(),
   route_preference: z.enum(['eficiente', 'curta', 'evitar_pedagios']),
 })
 
@@ -92,6 +94,7 @@ export function FreightSimulatePage() {
       consumption_km_l: '',
       fuel_price: '',
       round_trip: false,
+      include_tolls: true,
       route_preference: 'eficiente',
     },
   })
@@ -100,6 +103,7 @@ export function FreightSimulatePage() {
   const axles = form.watch('axles')
   const preference = form.watch('route_preference')
   const roundTrip = form.watch('round_trip')
+  const includeTolls = form.watch('include_tolls')
 
   function swapPoints() {
     const origin = form.getValues('origin')
@@ -117,6 +121,7 @@ export function FreightSimulatePage() {
       consumption_km_l: '',
       fuel_price: '',
       round_trip: false,
+      include_tolls: true,
       route_preference: 'eficiente',
     })
     setResult(null)
@@ -128,7 +133,15 @@ export function FreightSimulatePage() {
     try {
       const data = await simulateFreightRequest(values)
       setResult(data)
-      toast.success('Rota calculada com sucesso')
+      if (data.tolls.length > 0) {
+        toast.warning(
+          `Rota com ${data.tolls.length} pedágio${data.tolls.length > 1 ? 's' : ''}: ${money(data.estimated_toll_cost)}`,
+        )
+      } else if (values.include_tolls) {
+        toast.success('Rota calculada — nenhum pedágio cadastrado neste trajeto')
+      } else {
+        toast.success('Rota calculada com sucesso')
+      }
     } catch (error) {
       toast.error(extractError(error))
     } finally {
@@ -307,6 +320,30 @@ export function FreightSimulatePage() {
             </button>
           </div>
 
+          <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 dark:border-amber-900 dark:bg-amber-950/30">
+            <div>
+              <p className="text-sm font-medium text-ink-800 dark:text-ink-100">Calcular pedágios</p>
+              <p className="text-[11px] text-ink-500">Detecta praças na rota e soma no frete</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={includeTolls}
+              onClick={() => form.setValue('include_tolls', !includeTolls)}
+              className={cn(
+                'relative h-6 w-11 rounded-full transition',
+                includeTolls ? 'bg-amber-500' : 'bg-ink-300 dark:bg-ink-600',
+              )}
+            >
+              <span
+                className={cn(
+                  'absolute top-0.5 h-5 w-5 rounded-full bg-white transition',
+                  includeTolls ? 'left-5' : 'left-0.5',
+                )}
+              />
+            </button>
+          </div>
+
           <div className="space-y-2 rounded-xl border border-ink-200 bg-ink-50 p-3 dark:border-ink-700 dark:bg-ink-900">
             {preferences.map((item) => (
               <button
@@ -332,6 +369,18 @@ export function FreightSimulatePage() {
 
           {result && (
             <div className="space-y-2 rounded-xl border border-brand-200 bg-brand-50/70 p-3 text-sm dark:border-brand-900 dark:bg-brand-950/40">
+              {result.tolls.length > 0 && (
+                <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-2 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+                  <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide">Atenção: rota com pedágio</p>
+                    <p className="text-[11px]">
+                      {result.tolls.length} {result.tolls.length === 1 ? 'praça' : 'praças'} no mapa · total{' '}
+                      {money(result.estimated_toll_cost)}
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-ink-500">Distância</span>
                 <strong>{result.distance_km.toLocaleString('pt-BR')} km</strong>
@@ -344,21 +393,27 @@ export function FreightSimulatePage() {
                 <span className="text-ink-500">Combustível</span>
                 <strong>{money(result.estimated_fuel_cost)}</strong>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-500">
-                  Pedágios{result.tolls.length > 0 ? ` (${result.tolls.length})` : ''}
-                </span>
-                <strong>{money(result.estimated_toll_cost)}</strong>
-              </div>
-              {result.tolls.length > 0 && (
-                <ul className="space-y-0.5 border-t border-brand-200/60 pt-1 dark:border-brand-900/60">
-                  {result.tolls.map((toll) => (
-                    <li key={toll.id} className="flex justify-between text-[11px] text-ink-500">
-                      <span className="truncate pr-2">{toll.name}</span>
-                      <span className="whitespace-nowrap">{money(toll.cost)}</span>
-                    </li>
-                  ))}
-                </ul>
+              {(result.include_tolls ?? true) && (
+                <>
+                  <div className="flex justify-between">
+                    <span className="text-ink-500">
+                      Pedágios{result.tolls.length > 0 ? ` (${result.tolls.length})` : ''}
+                    </span>
+                    <strong className={result.tolls.length > 0 ? 'text-amber-700 dark:text-amber-300' : undefined}>
+                      {money(result.estimated_toll_cost)}
+                    </strong>
+                  </div>
+                  {result.tolls.length > 0 && (
+                    <ul className="space-y-0.5 border-t border-brand-200/60 pt-1 dark:border-brand-900/60">
+                      {result.tolls.map((toll) => (
+                        <li key={toll.id} className="flex justify-between text-[11px] text-ink-500">
+                          <span className="truncate pr-2">{toll.name}</span>
+                          <span className="whitespace-nowrap">{money(toll.cost)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
               <div className="flex justify-between border-t border-brand-200 pt-2 dark:border-brand-900">
                 <span className="text-ink-700 dark:text-ink-200">Frete estimado</span>
