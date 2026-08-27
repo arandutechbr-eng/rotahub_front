@@ -100,6 +100,20 @@ export async function loginRequest(email: string, password: string): Promise<Aut
   return data
 }
 
+export async function forgotPasswordRequest(
+  email: string,
+): Promise<{ message: string; debug_reset_url?: string | null }> {
+  const { data } = await api.post<{ message: string; debug_reset_url?: string | null }>(
+    '/auth/forgot-password',
+    { email },
+  )
+  return data
+}
+
+export async function resetPasswordRequest(token: string, password: string): Promise<void> {
+  await api.post('/auth/reset-password', { token, password })
+}
+
 export async function logoutRequest(): Promise<void> {
   await api.post('/auth/logout')
 }
